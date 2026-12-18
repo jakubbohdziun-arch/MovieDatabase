@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+database/data/*.db
+database/data/*.db-journal
+coverage/
+.playwright-report/
+test-results/
+.vite/

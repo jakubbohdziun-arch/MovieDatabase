@@ -1,0 +1,10 @@
+-- MovieDatabase - seed referencyjny
+-- Właściwy seed demo (idempotentny) znajduje się w: database/prisma/seed.ts
+-- Uruchomienie:
+--   pnpm db:generate
+--   pnpm db:migrate --name init
+--   pnpm db:seed
+--
+-- Seed tworzy m.in. konta demo:
+--   user@moviedb.local / Haslo123!
+--   admin@moviedb.local / Haslo123!

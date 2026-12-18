@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  displayName  String?
+  role         String   @default("member")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  lastLoginAt  DateTime?
+  sessions     Session[]
+  ratings      Rating[]
+  movieLists   UserMovieList[]
+}
+
+model Session {
+  id        String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Genre {
+  id     Int    @id @default(autoincrement())
+  tmdbId Int?   @unique
+  name   String @unique
+  movies MovieGenre[]
+}
+
+model Movie {
+  id               Int      @id @default(autoincrement())
+  tmdbId           Int?     @unique
+  imdbId           String?  @unique
+  title            String
+  originalTitle    String?
+  originalLanguage String?
+  overview         String?
+  tagline          String?
+  releaseDate      String?  // YYYY-MM-DD
+  releaseYear      Int?
+  runtimeMinutes   Int?
+  status           String   @default("Released")
+  posterPath       String?
+  backdropPath     String?
+  tmdbRating       Float?
+  tmdbVoteCount    Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  genres           MovieGenre[]
+  cast             MovieCast[]
+  crew             MovieCrew[]
+  ratings          Rating[]
+  listEntries      UserMovieList[]
+  stats            MovieStats?
+
+  @@index([title])
+  @@index([releaseYear])
+}
+
+model MovieGenre {
+  movieId Int
+  genreId Int
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, genreId])
+  @@index([genreId])
+}
+
+model Person {
+  id          Int     @id @default(autoincrement())
+  tmdbId      Int?    @unique
+  name        String
+  profilePath String?
+  castRoles   MovieCast[]
+  crewRoles   MovieCrew[]
+}
+
+model MovieCast {
+  movieId       Int
+  personId      Int
+  characterName String?
+  castOrder     Int     @default(0)
+  movie         Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person        Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, personId])
+  @@index([personId])
+}
+
+model MovieCrew {
+  movieId    Int
+  personId   Int
+  department String
+  job        String
+  movie      Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person     Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, personId, department, job])
+  @@index([personId])
+}
+
+model Rating {
+  userId    Int
+  movieId   Int
+  score     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@id([userId, movieId])
+  @@index([movieId])
+}
+
+model UserMovieList {
+  userId     Int
+  movieId    Int
+  status     String   @default("want_to_watch") // want_to_watch | watching | watched
+  isFavorite Boolean  @default(false)
+  addedAt    DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie      Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@id([userId, movieId])
+  @@index([userId, status])
+  @@index([movieId])
+}
+
+model MovieStats {
+  movieId       Int      @id
+  ratingCount   Int      @default(0)
+  voteAverage   Float    @default(0)
+  watchlistCount Int     @default(0)
+  refreshedAt   DateTime @default(now())
+  movie         Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
